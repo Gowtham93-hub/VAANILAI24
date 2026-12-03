@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VAANILAI24 — Your World. Your Weather. Your Moment.</title>
+  <meta name="description" content="VAANILAI24 — AI-grade, real-time weather forecasting dashboard crafted with UI/UX Pro Max intelligence."/>
+
+  <!-- Fonts: 01 · Modern & Professional (Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body data-weather="sunny">
+
+<!-- Full-Page Lossless Climate Background Backdrop -->
+<div class="climate-backdrop" id="climate-backdrop" aria-hidden="true">
+  <img class="climate-backdrop__img is-active" id="climate-img-a" src="assets/images/climates/sunny.png" alt="" decoding="async"/>
+  <img class="climate-backdrop__img" id="climate-img-b" src="" alt="" decoding="async"/>
+  <div class="climate-backdrop__scrim"></div>
+</div>
+
+<!-- Skip Link for Accessibility (WCAG 2.2 AA) -->
+<a href="#dashboard" class="skip-link">Skip to weather forecast</a>
+
+<!-- ══════════════════════════════════════════
+     LOADING SCREEN (Aurora Glass Splash)
+══════════════════════════════════════════ -->
+<div id="loading-overlay" class="loading-overlay" aria-live="polite" aria-label="Loading weather data">
+  <div class="splash-logo">
+    <div class="splash-icon-wrap">
+      <svg class="splash-cloud" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="20" cy="30" r="14" fill="url(#splashG1)"/>
+        <circle cx="38" cy="28" r="16" fill="url(#splashG1)"/>
+        <rect x="6" y="30" width="48" height="14" rx="7" fill="url(#splashG1)"/>
+        <circle cx="28" cy="20" r="12" fill="url(#splashG2)"/>
+        <defs>
+          <linearGradient id="splashG1" x1="0" y1="0" x2="64" y2="48" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#A78BFA"/>
+            <stop offset="1" stop-color="#7C3AED"/>
+          </linearGradient>
+          <linearGradient id="splashG2" x1="0" y1="0" x2="64" y2="48" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#C4B5FD"/>
+            <stop offset="1" stop-color="#8B5CF6"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="splash-sun" aria-hidden="true"></div>
+    </div>
+    <span class="splash-name">VAANILAI<span>24</span></span>
+    <p class="splash-tagline">Your World. Your Weather. Your Moment.</p>
+    <div class="splash-bar"><div class="splash-progress"></div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ACCESSIBILITY TOAST
+══════════════════════════════════════════ -->
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- ══════════════════════════════════════════
+     CINEMATIC HERO SECTION & FLOATING NAVBAR
+══════════════════════════════════════════ -->
+<header class="hero__nav" id="navbar" role="banner">
+  <div class="hero__nav-inner">
+    <!-- Left: Logo in small rounded glass badge -->
+    <a href="#hero" class="hero__brand" aria-label="VAANILAI24 Home">
+      <span class="hero__brand-badge" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6.5 16.5h10.25a4.25 4.25 0 0 0 .52-8.47A5.5 5.5 0 0 0 6.6 6.86 4.5 4.5 0 0 0 6.5 16.5Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M9 19.5l-1 2M13 19.5l-1 2M17 19.5l-1 2" stroke="#b9a7ff" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="hero__brand-name">VAANILAI<strong>24</strong></span>
+    </a>
+
+    <!-- Center: Navigation Links -->
+    <nav class="hero__nav-links" aria-label="Primary navigation">
+      <a href="#hero" class="hero__nav-link is-active" data-section="hero">Overview</a>
+      <a href="#dashboard" class="hero__nav-link" data-section="dashboard">Live Weather</a>
+      <a href="#forecast-section" class="hero__nav-link" data-section="forecast-section">Forecast</a>
+      <a href="#weekly-section" class="hero__nav-link" data-section="weekly-section">Weather Maps</a>
+      <a href="#about" class="hero__nav-link" data-section="about">About</a>
+    </nav>
+
+    <!-- Right: Location, Expanding Search, Sign in -->
+    <div class="hero__nav-actions">
+      <button type="button" class="hero__icon-btn" id="nav-location-btn" aria-label="Use current location" title="Use current location">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="1.5" opacity="0.65"/>
+        </svg>
+      </button>
+
+      <!-- Expanding City Search -->
+      <div class="hero__search" id="nav-search-wrap" role="search">
+        <button type="button" class="hero__search-toggle" id="nav-search-trigger" aria-label="Search city" aria-expanded="false" aria-controls="nav-search-flyout">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="7.5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span class="hero__search-label">Search city…</span>
+        </button>
+
+        <div class="hero__search-field" id="nav-search-flyout">
+          <svg class="hero__search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="7.5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <input type="search" id="nav-search-input" class="hero__search-input" placeholder="Search city (e.g. Chennai)…" autocomplete="off" aria-label="Search city by name"/>
+          <button type="button" class="hero__search-close" id="nav-search-close" aria-label="Close city search">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <!-- Autocomplete & Quick History Dropdown -->
+          <div class="hero__search-dropdown" id="hero-search-dropdown">
+            <div class="search-suggestions hero__suggestions" id="nav-suggestions" role="listbox" aria-label="City suggestions"></div>
+            <div class="hero__history-group" id="recent-searches">
+              <div class="hero__history-head">
+                <span>Recent Searches</span>
+                <button type="button" class="hero__history-clear" id="clear-recent-btn">Clear</button>
+              </div>
+              <div class="hero__chip-list" id="recent-tags" role="group" aria-label="Recent cities"></div>
+            </div>
+            <div class="hero__history-group" id="fav-cities-hero">
+              <div class="hero__history-head">
+                <span>Saved Cities</span>
+              </div>
+              <div class="hero__chip-list" id="fav-tags-hero" role="group" aria-label="Saved cities"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="hero__signin-btn" id="hero-signin-btn">
+        Sign in
+      </button>
+
+      <!-- Mobile Hamburger -->
+      <button type="button" class="hero__hamburger" id="hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="hero-mobile-menu">
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Slide-Down Glass Panel -->
+  <div class="hero__mobile-panel" id="hero-mobile-menu" role="dialog" aria-modal="true" aria-label="Mobile navigation" aria-hidden="true">
+    <nav class="hero__mobile-links" aria-label="Mobile links">
+      <a href="#hero" class="hero__mobile-link">Overview</a>
+      <a href="#dashboard" class="hero__mobile-link">Live Weather</a>
+      <a href="#forecast-section" class="hero__mobile-link">Forecast</a>
+      <a href="#weekly-section" class="hero__mobile-link">Weather Maps</a>
+      <a href="#about" class="hero__mobile-link">About</a>
+    </nav>
+    <div class="hero__mobile-search" role="search">
+      <input type="search" id="mobile-search-input" class="hero__mobile-input" placeholder="Search city…" autocomplete="off" aria-label="Search city"/>
+      <button type="button" class="hero__mobile-go" id="mobile-search-btn">Search</button>
+    </div>
+    <div class="hero__mobile-actions">
+      <button type="button" class="hero__mobile-action" id="mobile-location-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        Use Location
+      </button>
+      <button type="button" class="hero__mobile-action hero__mobile-signin" id="hero-mobile-signin">
+        Sign in
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main-content">
+  <section class="hero" id="hero" aria-label="Atmospheric weather hero">
+    <!-- 1. Cinematic Multi-Layer Background -->
+    <div class="hero__bg" aria-hidden="true">
+      <div class="hero__media" data-parallax="0.025">
+        <img
+          class="hero__poster-img"
+          id="hero-poster-img"
+          src="assets/images/climates/sunny.png"
+          alt="Live atmospheric climate background"
+          fetchpriority="high"
+        />
+        <video
+          class="hero__video"
+          id="hero-bg-video"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          poster="assets/images/climates/sunny.png"
+        >
+          <source src="assets/video/rainforest-rain.webm" type="video/webm"/>
+          <source src="assets/video/rainforest-rain.mp4" type="video/mp4"/>
+        </video>
+      </div>
+      <div class="hero__fog hero__fog--1" data-parallax="0.04"></div>
+      <div class="hero__fog hero__fog--2" data-parallax="0.06"></div>
+      <div class="hero__scrim"></div>
+      <canvas class="hero__rain-canvas" id="hero-rain-canvas"></canvas>
+    </div>
+
+    <!-- Main Hero Grid: Left Editorial Text + Right 4 Floating Weather Cards -->
+    <div class="hero__container">
+      <div class="hero__grid">
+        <!-- 3. Hero Text (Left Side) -->
+        <div class="hero__copy">
+          <div class="hero__badge hero__reveal" style="--reveal-delay: 80ms">
+            <span class="hero__badge-dot" aria-hidden="true"></span>
+            <span id="greeting-text">Live Atmospheric Telemetry</span>
+          </div>
+
+          <h1 class="hero__title hero__reveal" style="--reveal-delay: 200ms">
+            Feel the <em>weather</em>.<br/>
+            Experience every <em>moment</em>.
+          </h1>
+
+          <p class="hero__desc hero__reveal" style="--reveal-delay: 340ms">
+            Explore real-time weather conditions, track rainfall, discover atmospheric changes and stay prepared for every moment.
+          </p>
+
+          <!-- 5. Call to Action -->
+          <div class="hero__ctas hero__reveal" style="--reveal-delay: 480ms">
+            <a href="#dashboard" class="hero__cta hero__cta--primary" id="hero-cta-live">
+              <span>Explore Live Weather</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            <a href="#forecast-section" class="hero__cta hero__cta--secondary" id="hero-cta-forecast">
+              <span>View Forecast</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 4. Four Floating Glassmorphism Weather Cards (Right Side) -->
+        <div class="hero__cards is-loading hero__reveal" id="hero-cards" style="--reveal-delay: 380ms" aria-label="Live weather highlights">
+
+          <!-- Card 1: Rainfall -->
+          <article class="hero__card hero__card--rain" data-tilt tabindex="0" aria-label="Rainfall conditions">
+            <div class="hero__card-head">
+              <span class="hero__card-label">Rainfall</span>
+              <span class="hero__card-icon hero__card-icon--rain" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                  <path d="M6.5 14.5h10.25a3.75 3.75 0 0 0 .5-7.47A5 5 0 0 0 7.6 5.9 4 4 0 0 0 6.5 14.5Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <line class="hero__rain-drop-svg hero__rain-drop-svg--1" x1="9" y1="17" x2="8" y2="20.5" stroke="#b9a7ff" stroke-width="1.7" stroke-linecap="round"/>
+                  <line class="hero__rain-drop-svg hero__rain-drop-svg--2" x1="13" y1="17" x2="12" y2="21.5" stroke="#b9a7ff" stroke-width="1.7" stroke-linecap="round"/>
+                  <line class="hero__rain-drop-svg hero__rain-drop-svg--3" x1="17" y1="17" x2="16" y2="20.5" stroke="#b9a7ff" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </div>
+            <div class="hero__card-content">
+              <div class="hero__card-value" id="hero-card-rain-amt">0.0 <small>mm</small></div>
+              <div class="hero__card-meta">Rain chance <strong id="hero-card-rain-prob">—%</strong></div>
+            </div>
+            <div class="hero__card-skeleton" aria-hidden="true">
+              <span class="hero__skel hero__skel--lg"></span>
+              <span class="hero__skel hero__skel--sm"></span>
+            </div>
+            <div class="hero__card-error" aria-hidden="true">Data unavailable</div>
+          </article>
+
+          <!-- Card 2: Temperature -->
+          <article class="hero__card hero__card--temp" data-tilt tabindex="0" aria-label="Current temperature">
+            <div class="hero__card-head">
+              <span class="hero__card-label">Temperature</span>
+              <span class="hero__card-icon" id="hero-card-temp-icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                  <path d="M14 14.76V3.5a2 2 0 0 0-4 0v11.26a4.5 4.5 0 1 0 4 0Z" stroke="#b9a7ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="12" cy="17.5" r="1.75" fill="#b9a7ff"/>
+                </svg>
+              </span>
+            </div>
+            <div class="hero__card-content">
+              <div class="hero__card-value" id="hero-card-temp">—°</div>
+              <div class="hero__card-meta">
+                <span id="hero-card-cond">—</span> &middot; Feels <strong id="hero-card-feels">—°</strong>
+              </div>
+            </div>
+            <div class="hero__card-skeleton" aria-hidden="true">
+              <span class="hero__skel hero__skel--lg"></span>
+              <span class="hero__skel hero__skel--sm"></span>
+            </div>
+            <div class="hero__card-error" aria-hidden="true">Data unavailable</div>
+          </article>
+
+          <!-- Card 3: Wind -->
+          <article class="hero__card hero__card--wind" data-tilt tabindex="0" aria-label="Wind speed and direction">
+            <div class="hero__card-head">
+              <span class="hero__card-label">Wind</span>
+              <span class="hero__card-icon" aria-hidden="true">
+                <svg class="hero__wind-arrow" id="hero-card-wind-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.4" opacity="0.4"/>
+                  <path d="M12 5.5L15.5 16.5L12 14L8.5 16.5L12 5.5Z" fill="#b9a7ff" stroke="#b9a7ff" stroke-width="1.2" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+            <div class="hero__card-content">
+              <div class="hero__card-value" id="hero-card-wind-speed">— <small>km/h</small></div>
+              <div class="hero__card-meta">Direction <strong id="hero-card-wind-dir">—</strong></div>
+            </div>
+            <div class="hero__card-skeleton" aria-hidden="true">
+              <span class="hero__skel hero__skel--lg"></span>
+              <span class="hero__skel hero__skel--sm"></span>
+            </div>
+            <div class="hero__card-error" aria-hidden="true">Data unavailable</div>
+          </article>
+
+          <!-- Card 4: Cloud Coverage -->
+          <article class="hero__card hero__card--cloud" data-tilt tabindex="0" aria-label="Cloud coverage">
+            <div class="hero__card-head">
+              <span class="hero__card-label">Cloud Cover</span>
+              <span class="hero__card-icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                  <path d="M6.5 17h11a4 4 0 0 0 .48-7.97A5.5 5.5 0 0 0 7.1 7.6 4.5 4.5 0 0 0 6.5 17Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+            <div class="hero__card-content">
+              <div class="hero__card-value" id="hero-card-cloud">—<small>%</small></div>
+              <div class="hero__card-meta" id="hero-card-cloud-cond">—</div>
+            </div>
+            <div class="hero__card-skeleton" aria-hidden="true">
+              <span class="hero__skel hero__skel--lg"></span>
+              <span class="hero__skel hero__skel--sm"></span>
+            </div>
+            <div class="hero__card-error" aria-hidden="true">Data unavailable</div>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- 6. Bottom Weather Strip -->
+      <div class="hero__strip is-loading hero__reveal" id="hero-strip" style="--reveal-delay: 620ms" role="region" aria-label="Current location weather summary">
+        <div class="hero__strip-items">
+          <div class="hero__strip-item">
+            <span class="hero__strip-key">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21Z" stroke="#b9a7ff" stroke-width="1.8"/>
+                <circle cx="12" cy="9.5" r="2.2" stroke="#b9a7ff" stroke-width="1.6"/>
+              </svg>
+              Location
+            </span>
+            <span class="hero__strip-val" id="hero-strip-location">Detecting…</span>
+          </div>
+
+          <span class="hero__strip-divider" aria-hidden="true"></span>
+
+          <div class="hero__strip-item">
+            <span class="hero__strip-key">Temp</span>
+            <span class="hero__strip-val" id="hero-strip-temp">—°</span>
+          </div>
+
+          <span class="hero__strip-divider" aria-hidden="true"></span>
+
+          <div class="hero__strip-item">
+            <span class="hero__strip-key">Condition</span>
+            <span class="hero__strip-val" id="hero-strip-cond">—</span>
+          </div>
+
+          <span class="hero__strip-divider" aria-hidden="true"></span>
+
+          <div class="hero__strip-item">
+            <span class="hero__strip-key">High / Low</span>
+            <span class="hero__strip-val" id="hero-strip-hilow">— / —</span>
+          </div>
+
+          <span class="hero__strip-divider" aria-hidden="true"></span>
+
+          <div class="hero__strip-item">
+            <span class="hero__strip-key">Humidity</span>
+            <span class="hero__strip-val" id="hero-strip-humidity">—%</span>
+          </div>
+
+          <span class="hero__strip-divider" aria-hidden="true"></span>
+
+          <div class="hero__strip-item">
+            <span class="hero__strip-key">Wind</span>
+            <span class="hero__strip-val" id="hero-strip-wind">— km/h</span>
+          </div>
+        </div>
+
+        <div class="hero__strip-unit" role="radiogroup" aria-label="Temperature unit">
+          <button type="button" class="hero__unit-btn is-active" id="unit-c" role="radio" aria-checked="true">°C</button>
+          <button type="button" class="hero__unit-btn" id="unit-f" role="radio" aria-checked="false">°F</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lightweight Sign-In & Gmail Weather Alerts Modal (Scoped under .hero) -->
+    <div class="hero__modal" id="hero-auth-modal" role="dialog" aria-modal="true" aria-labelledby="hero-auth-title" hidden>
+      <div class="hero__modal-backdrop" id="hero-auth-backdrop"></div>
+      <div class="hero__modal-panel">
+        <button type="button" class="hero__modal-close" id="hero-auth-close" aria-label="Close sign in dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <!-- Signed-Out View -->
+        <div id="auth-signed-out">
+          <h2 class="hero__modal-title" id="hero-auth-title">Sign in with <em>Gmail</em></h2>
+          <p class="hero__modal-sub">Receive real-time weather alerts for your searched &amp; saved cities directly in your Gmail inbox.</p>
+          <form class="hero__modal-form" id="hero-auth-form">
+            <label class="hero__modal-label" for="hero-auth-email">Gmail address</label>
+            <input type="email" id="hero-auth-email" class="hero__modal-input" placeholder="yourname@gmail.com" autocomplete="email" required/>
+            <label class="hero__modal-check">
+              <input type="checkbox" id="hero-auth-alerts-opt" checked/>
+              <span>Enable real-time weather alerts</span>
+            </label>
+            <button type="submit" class="hero__cta hero__cta--primary hero__modal-submit">Sign in &amp; Enable Alerts</button>
+          </form>
+        </div>
+
+        <!-- Signed-In View -->
+        <div id="auth-signed-in" hidden>
+          <h2 class="hero__modal-title">Gmail Alerts <em>Active</em></h2>
+          <p class="hero__modal-sub">Signed in as <strong id="auth-user-email">—</strong></p>
+
+          <div class="hero__modal-status" id="auth-alert-status-box">
+            <span class="hero__modal-status-dot" aria-hidden="true"></span>
+            <span id="auth-alert-status-text">Real-time weather alerts enabled</span>
+          </div>
+
+          <div class="hero__modal-actions">
+            <button type="button" class="hero__cta hero__cta--primary hero__modal-submit" id="auth-send-test-btn">
+              Send Live Alert to Gmail
+            </button>
+            <button type="button" class="hero__cta hero__cta--secondary hero__modal-submit" id="auth-toggle-alerts-btn">
+              Pause Alerts
+            </button>
+            <button type="button" class="hero__modal-signout" id="auth-signout-btn">
+              Sign out
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       WEATHER DASHBOARD (Bento Grid + Glassmorphism)
+  ══════════════════════════════════════════ -->
+  <section class="dashboard-section" id="dashboard" style="display:none" aria-label="Weather Dashboard">
+    <div class="dash-container">
+
+      <!-- Real-Time Weather Alert Glass Banner -->
+      <div class="weather-alert-banner" id="weather-alert-banner" role="status" aria-live="polite" hidden>
+        <div class="weather-alert-left">
+          <span class="weather-alert-badge" id="weather-alert-badge">Alert</span>
+          <div class="weather-alert-copy">
+            <strong class="weather-alert-title" id="weather-alert-title">—</strong>
+            <span class="weather-alert-desc" id="weather-alert-desc">—</span>
+          </div>
+        </div>
+        <div class="weather-alert-actions">
+          <button type="button" class="weather-alert-btn" id="alert-send-gmail-btn">
+            Send to Gmail
+          </button>
+          <button type="button" class="weather-alert-dismiss" id="alert-dismiss-btn" aria-label="Dismiss alert">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Error State -->
+      <div class="error-pane" id="error-state" role="alert" style="display:none">
+        <div class="error-inner">
+          <div class="error-visual">
+            <i data-lucide="cloud-off" class="icon-2xl" aria-hidden="true"></i>
+          </div>
+          <h2 id="error-title">City Not Found</h2>
+          <p id="error-message">We couldn't find that city. Please verify the spelling or try another city.</p>
+          <button class="btn-retry" id="retry-btn">
+            <i data-lucide="refresh-cw" class="icon-sm" aria-hidden="true"></i> Try Again
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Dashboard Content -->
+      <div class="data-wrapper" id="current-weather-wrapper">
+
+        <!-- ── LEFT: Primary Weather Display Card ── -->
+        <div class="primary-card" id="current-weather-card">
+          <!-- Dynamic Ambient Background Particle / Weather Layer -->
+          <div class="primary-card-bg" id="weather-animation-layer" aria-hidden="true"></div>
+
+          <!-- Top Bar -->
+          <div class="pcard-topbar">
+            <div class="pcard-location">
+              <i data-lucide="map-pin" class="icon-sm pin-icon" aria-hidden="true"></i>
+              <div>
+                <h2 class="pcard-city" id="cw-city">—</h2>
+                <span class="pcard-country" id="cw-country"></span>
+              </div>
+            </div>
+            <div class="pcard-top-right">
+              <div class="pcard-datetime">
+                <span class="pcard-date" id="cw-date">—</span>
+                <span class="pcard-time" id="cw-time">—</span>
+              </div>
+              <button class="fav-btn" id="btn-favourite" aria-label="Save to favourites" title="Toggle favourite">
+                <i data-lucide="star" class="icon-sm" id="fav-icon-el" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Temperature Hero Block -->
+          <div class="pcard-temp-hero">
+            <div class="pcard-icon-col">
+              <!-- Rendered as Crisp Vector SVG -->
+              <div class="pcard-weather-icon" id="cw-weather-icon" aria-hidden="true"></div>
+            </div>
+            <div class="pcard-temp-col">
+              <div class="pcard-temp-num" id="cw-temperature">—</div>
+              <div class="pcard-condition" id="cw-condition">—</div>
+              <div class="pcard-feels">
+                <i data-lucide="thermometer" class="icon-xs" aria-hidden="true"></i>
+                Feels like <span id="cw-feels-like">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Daylight Solar Progression Arc (UI/UX Pro Max Feature) -->
+          <div class="daylight-arc-card" id="daylight-widget" aria-label="Daylight and Sun Position">
+            <div class="daylight-header">
+              <span class="daylight-title"><i data-lucide="sun-medium" class="icon-xs" aria-hidden="true"></i> Solar Daylight Arc</span>
+              <span class="daylight-status" id="daylight-status">—</span>
+            </div>
+            <div class="daylight-svg-wrap">
+              <svg viewBox="0 0 240 64" class="daylight-svg" aria-hidden="true">
+                <path d="M 20 54 A 100 50 0 0 1 220 54" fill="none" stroke="rgba(139,92,246,0.2)" stroke-width="2" stroke-dasharray="4 4"/>
+                <path id="daylight-progress-path" d="M 20 54 A 100 50 0 0 1 220 54" fill="none" stroke="url(#daylightGrad)" stroke-width="3" stroke-linecap="round"/>
+                <circle id="daylight-sun-marker" cx="20" cy="54" r="6" fill="#FBBF24" stroke="#FFF" stroke-width="2"/>
+                <defs>
+                  <linearGradient id="daylightGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#F59E0B"/>
+                    <stop offset="50%" stop-color="#8B5CF6"/>
+                    <stop offset="100%" stop-color="#EC4899"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="daylight-times">
+              <span>🌅 <strong id="cw-sunrise">—</strong></span>
+              <span id="daylight-duration">—</span>
+              <span>🌇 <strong id="cw-sunset">—</strong></span>
+            </div>
+          </div>
+
+          <!-- Bottom High/Low & Quick Stats Bar -->
+          <div class="pcard-stats">
+            <div class="pstat">
+              <i data-lucide="arrow-up" class="icon-xs stat-up" aria-hidden="true"></i>
+              <span class="pstat-val" id="cw-temp-max">—</span>
+              <span class="pstat-label">Daily High</span>
+            </div>
+            <div class="pstat-divider" aria-hidden="true"></div>
+            <div class="pstat">
+              <i data-lucide="arrow-down" class="icon-xs stat-down" aria-hidden="true"></i>
+              <span class="pstat-val" id="cw-temp-min">—</span>
+              <span class="pstat-label">Daily Low</span>
+            </div>
+            <div class="pstat-divider" aria-hidden="true"></div>
+            <div class="pstat">
+              <i data-lucide="cloud-rain" class="icon-xs stat-rain" aria-hidden="true"></i>
+              <span class="pstat-val" id="cw-pop-today">—</span>
+              <span class="pstat-label">Rain Risk</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── RIGHT: Atmospheric Metrics Bento Grid ── -->
+        <div class="metrics-panel">
+          <div class="metrics-header-row">
+            <h3 class="metrics-heading">
+              <i data-lucide="activity" class="icon-sm" aria-hidden="true"></i> Atmospheric Metrics
+            </h3>
+            <!-- Smart Weather Advice Pill -->
+            <div class="smart-advice-pill" id="smart-advice-pill">
+              <i data-lucide="sparkles" class="icon-xs" aria-hidden="true"></i>
+              <span id="smart-advice-text">Analyzing conditions…</span>
+            </div>
+          </div>
+
+          <div class="metrics-grid" id="weather-details-grid">
+
+            <!-- Humidity -->
+            <div class="metric-card" data-tooltip="Relative humidity in the air">
+              <div class="metric-icon metric-blue">
+                <i data-lucide="droplets" aria-hidden="true"></i>
+              </div>
+              <div class="metric-body">
+                <span class="metric-label">Humidity</span>
+                <span class="metric-val"><span id="detail-humidity">—</span><sub>%</sub></span>
+                <div class="metric-bar"><div class="metric-fill" id="humidity-fill" style="width:0%"></div></div>
+                <span class="metric-sub-note" id="humidity-note">Normal</span>
+              </div>
+            </div>
+
+            <!-- Wind Speed & Direction with Compass -->
+            <div class="metric-card metric-card-wind" data-tooltip="Wind speed and compass direction">
+              <div class="metric-icon metric-teal">
+                <i data-lucide="wind" aria-hidden="true"></i>
+              </div>
+              <div class="metric-body">
+                <span class="metric-label">Wind Velocity</span>
+                <span class="metric-val"><span id="detail-wind-speed">—</span><sub id="detail-wind-unit">km/h</sub></span>
+                <div class="wind-compass-inline">
+                  <div class="compass-dial" aria-hidden="true">
+                    <div class="compass-needle" id="compass-needle"></div>
+                  </div>
+                  <span class="wind-dir-desc" id="detail-wind-dir">—</span>
+                  <span class="wind-deg-val" id="detail-wind-deg">—</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- UV Index -->
+            <div class="metric-card" data-tooltip="Ultraviolet radiation index (0 to 11+)">
+              <div class="metric-icon metric-amber">
+                <i data-lucide="sun" aria-hidden="true"></i>
+              </div>
+              <div class="metric-body">
+                <span class="metric-label">UV Radiation</span>
+                <div class="metric-val metric-uv">
+                  <span id="detail-uv">—</span>
+                  <span class="uv-badge" id="detail-uv-label">—</span>
+                </div>
+                <div class="metric-bar"><div class="metric-fill" id="uv-fill" style="width:0%"></div></div>
+                <span class="metric-sub-note" id="uv-note">Sun protection</span>
+              </div>
+            </div>
+
+            <!-- Visibility -->
+            <div class="metric-card" data-tooltip="Horizontal visibility distance">
+              <div class="metric-icon metric-sky">
+                <i data-lucide="eye" aria-hidden="true"></i>
+              </div>
+              <div class="metric-body">
+                <span class="metric-label">Visibility</span>
+                <span class="metric-val"><span id="detail-visibility">—</span><sub>km</sub></span>
+                <div class="metric-bar"><div class="metric-fill" id="vis-fill" style="width:0%"></div></div>
+                <span class="metric-sub-note" id="vis-note">Clear vision</span>
+              </div>
+            </div>
+
+            <!-- Atmospheric Pressure -->
+            <div class="metric-card" data-tooltip="Barometric surface atmospheric pressure">
+              <div class="metric-icon metric-rose">
+                <i data-lucide="gauge" aria-hidden="true"></i>
+              </div>
+              <div class="metric-body">
+                <span class="metric-label">Barometer</span>
+                <span class="metric-val"><span id="detail-pressure">—</span><sub>hPa</sub></span>
+                <span class="metric-sub-note" id="pressure-note">Stable pressure</span>
+              </div>
+            </div>
+
+            <!-- Cloud Coverage -->
+            <div class="metric-card" data-tooltip="Percentage of sky covered by clouds">
+              <div class="metric-icon metric-slate">
+                <i data-lucide="cloud" aria-hidden="true"></i>
+              </div>
+              <div class="metric-body">
+                <span class="metric-label">Cloud Cover</span>
+                <span class="metric-val"><span id="detail-cloud">—</span><sub>%</sub></span>
+                <div class="metric-bar"><div class="metric-fill metric-fill-cloud" id="cloud-fill" style="width:0%"></div></div>
+                <span class="metric-sub-note" id="cloud-note">Sky condition</span>
+              </div>
+            </div>
+
+            <!-- Precipitation Chance -->
+            <div class="metric-card" data-tooltip="Probability of rain or precipitation">
+              <div class="metric-icon metric-indigo">
+                <i data-lucide="cloud-drizzle" aria-hidden="true"></i>
+              </div>
+              <div class="metric-body">
+                <span class="metric-label">Precipitation</span>
+                <span class="metric-val"><span id="detail-precip">—</span><sub>%</sub></span>
+                <div class="metric-bar"><div class="metric-fill metric-fill-rain" id="rain-fill" style="width:0%"></div></div>
+                <span class="metric-sub-note" id="rain-note">Chance of rain</span>
+              </div>
+            </div>
+
+            <!-- Air Quality & Outdoor Health (UI/UX Pro Max Recommendation) -->
+            <div class="metric-card metric-card-aqi" data-tooltip="Estimated Outdoor Health & Air Activity Index">
+              <div class="metric-icon metric-emerald">
+                <i data-lucide="shield-check" aria-hidden="true"></i>
+              </div>
+              <div class="metric-body">
+                <span class="metric-label">Health & Air</span>
+                <div class="metric-val">
+                  <span id="detail-aqi">Good</span>
+                  <span class="aqi-badge" id="detail-aqi-badge">Clean</span>
+                </div>
+                <span class="metric-sub-note" id="aqi-note">Great for outdoor activities</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════ INTERACTIVE 24-HOUR TREND CHART & FORECAST ══════════ -->
+      <div class="forecast-block" id="forecast-section">
+        <div class="block-header">
+          <div class="block-title-wrap">
+            <i data-lucide="trending-up" class="icon-sm block-icon" aria-hidden="true"></i>
+            <h2 class="block-title">24-Hour Temperature &amp; Rain Visualizer</h2>
+          </div>
+          <span class="block-sub">Hourly progression with dynamic curve</span>
+        </div>
+
+        <!-- SVG Bezier Trend Chart -->
+        <div class="trend-chart-container" id="trend-chart-container" aria-label="Interactive 24-hour temperature chart">
+          <div class="chart-tooltip" id="chart-tooltip" style="opacity:0;" aria-hidden="true"></div>
+          <svg id="hourly-trend-svg" class="hourly-trend-svg" viewBox="0 0 800 130" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0.0"/>
+              </linearGradient>
+            </defs>
+            <path id="chart-area-path" d="" fill="url(#chartGrad)"/>
+            <path id="chart-line-path" d="" fill="none" stroke="#8B5CF6" stroke-width="3" stroke-linecap="round"/>
+            <g id="chart-points-group"></g>
+          </svg>
+        </div>
+
+        <!-- Horizontal Snap Scroll Track -->
+        <div class="hourly-track-wrap">
+          <button class="scroll-arrow left-arrow" id="hourly-scroll-left" aria-label="Scroll hourly forecast left">
+            <i data-lucide="chevron-left" class="icon-sm" aria-hidden="true"></i>
+          </button>
+          <div class="hourly-track" id="hourly-forecast-track" role="list" aria-label="Hourly weather list"></div>
+          <button class="scroll-arrow right-arrow" id="hourly-scroll-right" aria-label="Scroll hourly forecast right">
+            <i data-lucide="chevron-right" class="icon-sm" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ══════════ 7-DAY EXTENDED FORECAST (Clean Row Design) ══════════ -->
+      <div class="forecast-block" id="weekly-section">
+        <div class="block-header">
+          <div class="block-title-wrap">
+            <i data-lucide="calendar-days" class="icon-sm block-icon" aria-hidden="true"></i>
+            <h2 class="block-title">7-Day Extended Forecast</h2>
+          </div>
+          <span class="block-sub">Week ahead outlook with temperature range</span>
+        </div>
+        <div class="weekly-list" id="weekly-forecast-grid" role="list" aria-label="7-Day weather forecasts"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       ABOUT / PLATFORM INTELLIGENCE
+  ══════════════════════════════════════════ -->
+  <section class="about-section" id="about">
+    <div class="about-wrap">
+      <div class="about-badge">Engineered for Precision</div>
+      <h2 class="about-title">Built with modern intelligence.<br/>Designed for the <span class="about-accent">human experience.</span></h2>
+      <p class="about-desc">
+        VAANILAI24 adheres strictly to the UI/UX Pro Max design specification. Combining pure glassmorphism,
+        aurora lighting, zero emojis in structural UI, accessible color hierarchies, and live Open-Meteo REST endpoints,
+        it offers a frictionless weather experience across any desktop, tablet, or mobile viewport.
+      </p>
+
+      <div class="about-features-grid">
+        <div class="about-feat">
+          <div class="feat-icon feat-purple"><i data-lucide="globe" aria-hidden="true"></i></div>
+          <h3>Global Geocoding</h3>
+          <p>Instant coordinates lookup for any city or town worldwide via Open-Meteo's geocoding engine.</p>
+        </div>
+        <div class="about-feat">
+          <div class="feat-icon feat-teal"><i data-lucide="activity" aria-hidden="true"></i></div>
+          <h3>Real-Time Precision</h3>
+          <p>Dynamic forecasts updated continuously with temperature, humidity, pressure, and solar arcs.</p>
+        </div>
+        <div class="about-feat">
+          <div class="feat-icon feat-amber"><i data-lucide="sparkles" aria-hidden="true"></i></div>
+          <h3>Vector Weather Icons</h3>
+          <p>Platform-agnostic crisp vector SVG illustrations instead of font emojis for total design fidelity.</p>
+        </div>
+        <div class="about-feat">
+          <div class="feat-icon feat-rose"><i data-lucide="shield-check" aria-hidden="true"></i></div>
+          <h3>Accessibility First</h3>
+          <p>Strict WCAG 2.2 AA compliance: 4.5:1 contrast, 44px touch targets, full keyboard traversal, and screen reader labels.</p>
+        </div>
+      </div>
+
+      <div class="about-tech-row">
+        <span class="tech-badge">HTML5 Semantic</span>
+        <span class="tech-badge">CSS3 Custom Properties</span>
+        <span class="tech-badge">Vanilla JavaScript</span>
+        <span class="tech-badge">Open-Meteo REST API</span>
+        <span class="tech-badge">Lucide SVG Icons</span>
+        <span class="tech-badge">UI/UX Pro Max 2.15</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ══════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════ -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand-col">
+      <a href="#hero" class="footer-logo" aria-label="VAANILAI24 Homepage">
+        <div class="footer-logo-icon">
+          <i data-lucide="cloud-sun" class="icon-md" aria-hidden="true"></i>
+        </div>
+        VAANILAI<strong>24</strong>
+      </a>
+      <p class="footer-tagline">Your World. Your Weather. Your Moment.</p>
+    </div>
+
+    <div class="footer-links-col">
+      <span class="footer-col-label">Navigation</span>
+      <a href="#hero" class="footer-link">Home</a>
+      <a href="#dashboard" class="footer-link">Live Dashboard</a>
+      <a href="#forecast-section" class="footer-link">24h Forecast</a>
+      <a href="#about" class="footer-link">Design System</a>
+    </div>
+
+    <div class="footer-links-col">
+      <span class="footer-col-label">Weather Data</span>
+      <a href="https://open-meteo.com/" target="_blank" rel="noopener" class="footer-link">Open-Meteo Forecast</a>
+      <a href="https://geocoding-api.open-meteo.com/" target="_blank" rel="noopener" class="footer-link">Geocoding API</a>
+      <a href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill" target="_blank" rel="noopener" class="footer-link">UI/UX Pro Max Spec</a>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p class="footer-copy">
+      &copy; <span id="footer-year">2026</span> VAANILAI24 &mdash; Crafted with precision using Vanilla JS &amp; modern CSS.
+    </p>
+    <p class="footer-attr">
+      Weather data provided by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
+    </p>
+  </div>
+
+  <button class="back-top" id="back-to-top" aria-label="Back to top of page" title="Scroll to top">
+    <i data-lucide="arrow-up" class="icon-sm" aria-hidden="true"></i>
+  </button>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
